@@ -52,17 +52,21 @@ Le pont technique → business : l'API renvoie P50 = 198 unités, P90 = 263 → 
 
 Dictionnaire des features (extrait des 51)
 Saisonnalité & calendrier
+
 Feature	Justification métier
 lag_7, lag_365	Autocorrélation : « comme il y a 1 semaine / 1 an ».
 roll_mean_7/30	Niveau de demande lissé — le raisonnement réassort.
 month_sin/cos	Encodage cyclique : rend « 27 déc » et « 2 jan » voisins.
+
 days_to_christmas	Feature signature : la demande monte vers le 25 déc.
 is_weekend	Affluence magasin physique sam/dim.
 Promotions
+
 Feature	Justification métier
 discount_depth	Élasticité prix : un −40 % ne vend pas comme un −10 %.
 days_until_next_promo	Stockpilage : la demande baisse avant une promo.
 days_since_last_promo	Report : la demande retombe après une promo.
+
 Météo
 Feature	Justification métier
 temp_dev_from_normal	L'écart à la normale, pas la température brute.
@@ -70,18 +74,20 @@ promo_x_cold	Interaction : promo boisson chaude par grand froid.
 Reproductibilité & anti-fuite
 Seed unique propagé à numpy + LightGBM.
 Split 100 % chronologique avec assert bloquant tout chevauchement → zéro fuite.
+
 Lags & rolling causaux : bornes toujours dans le passé.
 MLflow capture params + seed + artefacts → run rejouable.
 Limites (honnêteté d'ingénieur)
+
 Limite	Piste
 Mono-SKU (pas de cross-selling)	Modélisation hiérarchique.
 Horizon court (≤ 30 j)	Décroître la feature météo avec l'horizon.
 Couverture 72,7 %	Quantiles P05/P95 ou calibration isotonique.
 Features en inference simulées	Feature store temps réel (Feast).
 Échelle locale (pandas à 58 k lignes)	Bascule transparente vers Spark.
-Démarrage rapide
-bash
-Copier
+
+Démarrage rapide :
+
 python scripts/generate_synthetic_data.py --n-skus 20 --n-stores 2
 python -m src.features.pipeline
 mlflow server --host 127.0.0.1 --port 5000
@@ -89,6 +95,5 @@ python -m src.training.train
 uvicorn src.serving.app:app --host 0.0.0.0 --port 8000
 python scripts/plot_forecast.py
 
-## Auteur :
-
-Philippe Kirstetter-Fender, Data Engineer, en recherche de poste en France et à l'étranger.
+Auteur :
+Philippe Kirstetter-Fender — Data Engineer, en recherche de poste en France et à l'étranger.
